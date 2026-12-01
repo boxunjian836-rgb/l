@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>紅燈籠：陰婚夜｜第一章：無人的村莊</title>
+<style>
+:root{--red:#a51d25;--gold:#d4a45b;--ink:#090909}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050505;color:#eee;font-family:"Noto Serif TC","Songti TC",serif}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;background:#080808}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 38%,rgba(0,0,0,.35) 72%,rgba(0,0,0,.92) 120%);z-index:2}
+#grain{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:.11;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+#hud{position:fixed;inset:0;z-index:4;pointer-events:none}
+.topline{position:absolute;top:22px;left:26px;right:26px;display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 2px 12px #000}
+.chapter{font-size:12px;letter-spacing:.32em;color:#d3b58c}
+.objective{margin-top:8px;font-size:15px;color:#f0e8dc}
+#battery{font:12px sans-serif;letter-spacing:.12em;color:#d9c8a8;text-align:right}
+.batterybar{width:112px;height:3px;background:#463d33;margin-top:8px}
+#batteryfill{height:100%;width:100%;background:#d7b77d;transition:width .2s}
+#prompt{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);font-size:14px;letter-spacing:.12em;color:#f4dfbd;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .2s;white-space:nowrap}
+#cross{position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid rgba(255,240,220,.75);border-radius:50%;transform:translate(-50%,-50%);opacity:.7}
+#toast{position:absolute;left:50%;top:17%;transform:translateX(-50%);font-size:14px;letter-spacing:.16em;color:#ead7bd;text-shadow:0 2px 12px #000;opacity:0;transition:opacity .5s;text-align:center;width:90%}
+#note{display:none;position:absolute;inset:0;background:rgba(0,0,0,.82);pointer-events:auto;align-items:center;justify-content:center;padding:24px}
+.paper{max-width:560px;width:100%;padding:34px 30px;background:linear-gradient(135deg,#d8c9a8,#b7a27d);color:#34271d;box-shadow:0 20px 80px #000;border:1px solid #8d7658}
+.paper h2{font-size:20px;letter-spacing:.2em;margin:0 0 22px}
+.paper p{font-size:16px;line-height:2.1;white-space:pre-line}
+.paper button{border:1px solid #604b38;background:transparent;color:#34271d;padding:10px 24px;font:inherit;cursor:pointer}
+#overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,rgba(0,0,0,.88),rgba(0,0,0,.55)),radial-gradient(ellipse at 72% 50%,#431416,#080808 70%)}
+.panel{width:min(680px,92vw);padding:clamp(26px,5vw,56px);border-left:2px solid #9f2529;position:relative}
+.eyebrow{font-size:11px;letter-spacing:.45em;color:#c18b67;margin-bottom:18px}
+h1{font-size:clamp(38px,7vw,76px);font-weight:500;letter-spacing:.18em;margin:0;color:#eee2d0;text-shadow:0 5px 35px #000}
+.subtitle{font-size:14px;letter-spacing:.3em;color:#bd9d7c;margin:12px 0 30px}
+.story{max-width:510px;color:#c9bdae;font-size:15px;line-height:2.05;margin-bottom:28px}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+button.primary{background:#8e1e25;border:1px solid #bd5553;color:#fff1e4;padding:14px 30px;letter-spacing:.18em;font:inherit;cursor:pointer;transition:.2s}
+button.primary:hover{background:#b12b31;transform:translateY(-1px)}
+.hint{font-size:11px;color:#887d70;line-height:1.8;margin-top:22px}
+#ending{display:none;position:fixed;inset:0;z-index:12;background:rgba(0,0,0,.94);align-items:center;justify-content:center;text-align:center;padding:30px}
+#ending h2{font-size:32px;letter-spacing:.3em;font-weight:400;color:#d7b78e}
+#ending p{color:#b9aa99;line-height:2}
+#ending button{margin-top:18px}
+#mobile{display:none;position:fixed;z-index:6;bottom:22px;left:18px;right:18px;justify-content:space-between;pointer-events:none}
+.pad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px);gap:5px;pointer-events:auto}
+.pad button,.mact button{background:rgba(20,15,14,.55);border:1px solid rgba(220,190,150,.35);color:#e8d6bb;border-radius:8px;font-size:18px;backdrop-filter:blur(5px);touch-action:none}
+.pad button:nth-child(1){grid-column:2}.pad button:nth-child(2){grid-column:1;grid-row:2}.pad button:nth-child(3){grid-column:2;grid-row:2}.pad button:nth-child(4){grid-column:3;grid-row:2}
+.mact{display:flex;gap:8px;align-items:end;pointer-events:auto}.mact button{padding:12px;font-size:12px}
+@media(max-width:700px){#mobile{display:flex}.topline{top:14px;left:14px;right:14px}.objective{font-size:12px}#prompt{bottom:28%}.story{font-size:14px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas><div id="vignette"></div><div id="grain"></div>
+<div id="hud">
+ <div class="topline"><div><div class="chapter">第一章　／　無人的村莊</div><div class="objective" id="objective">目標：找到村口的祠堂鑰匙</div></div><div id="battery">手電筒　<span id="batterytext">100%</span><div class="batterybar"><div id="batteryfill"></div></div></div></div>
+ <div id="cross"></div><div id="prompt"></div><div id="toast"></div>
+ <div id="note"><div class="paper"><h2 id="notetitle">祖父的字條</h2><p id="notetext"></p><button id="closeNote">收起</button></div></div>
+</div>
+<div id="overlay"><div class="panel">
+ <div class="eyebrow">AN ORIGINAL CHINESE FOLK HORROR EXPERIENCE</div>
+ <h1>紅燈籠</h1><div class="subtitle">陰　婚　夜</div>
+ <div class="story">民國十七年，南方山區的槐安村。<br>你循著祖父留下的信件來到這裡，村中卻空無一人。<br><br>夜色漸深，遠處傳來迎親的嗩吶聲。<br>而村口那盞紅燈籠，正慢慢亮起。</div>
+ <div class="actions"><button class="primary" id="start">開始遊戲</button><button class="primary" id="how">操作說明</button></div>
+ <div class="hint">WASD 移動・滑鼠轉向・E 互動・F 手電筒・Shift 奔跑<br>建議戴上耳機遊玩。點擊開始後，移動滑鼠即可轉動視角。</div>
+ </div></div>
+<div id="ending"><div><div class="eyebrow">CHAPTER I COMPLETE</div><h2>村門之後</h2><p>你找到了祠堂鑰匙。<br>但門後傳來的，並不是風聲。<br><br><span style="color:#a94747">「遠兒……你終於回來了。」</span></p><button class="primary" id="restart">重新探索</button></div></div>
+<div id="mobile"><div class="pad"><button data-key="w">▲</button><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div class="mact"><button id="touchInteract">互動</button><button id="touchLight">燈光</button></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W=innerWidth,H=innerHeight,keys={},started=false,locked=false,showNote=false,flash=true,battery=100,stamina=100,toastTimer=0,last=0,walk=0,ghostTimer=0,ghostActive=false,ghostX=8.5,ghostY=8.5,ghostFade=0,gotKey=false,readNote=false,near=null,ending=false;
+const map=[
+"1111111111111111",
+"1000000000000001",
+"1011101110111001",
+"1000100000100001",
+"1110101110101101",
+"1000001000000101",
+"1011101011100101",
+"1000001000000001",
+"1011101110111101",
+"1000000000000001",
+"1011110111110101",
+"1000010000010001",
+"1111011111011101",
+"1000000000000001",
+"1000000000000001",
+"1111111111111111"
+];
+const lanterns=[{x:3.5,y:1.5},{x:8.5,y:1.5},{x:13.5,y:3.5},{x:2.5,y:5.5},{x:7.5,y:7.5},{x:12.5,y:9.5},{x:3.5,y:13.5},{x:9.5,y:13.5}];
+const objects=[
+{x:5.5,y:1.5,type:'note',label:'泛黃的信',done:false},
+{x:13.5,y:5.5,type:'key',label:'祠堂鑰匙',done:false},
+{x:8.5,y:13.5,type:'gate',label:'村中祠堂',done:false}
+];
+let px=1.7,py=1.7,angle=.1;
+const FOV=Math.PI/3,depth=18;
+function resize(){W=canvas.width=Math.floor(innerWidth*devicePixelRatio);H=canvas.height=Math.floor(innerHeight*devicePixelRatio);canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);W=innerWidth;H=innerHeight}
+addEventListener('resize',resize);resize();
+function wall(x,y){let mx=Math.floor(x),my=Math.floor(y);return !map[my]||map[my][mx]!=='0'}
+function ray(a){let d=0,step=.025;while(d<depth){d+=step;if(wall(px+Math.cos(a)*d,py+Math.sin(a)*d))break}return d}
+function toast(s){const el=document.getElementById('toast');el.textContent=s;el.style.opacity=1;toastTimer=3}
+function sound(freq=110,dur=.18,type='sine',vol=.04){try{const ac=new (window.AudioContext||window.webkitAudioContext)(),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur);setTimeout(()=>ac.close(),dur*1000+100)}catch(e){}}
+function draw(){
+ ctx.fillStyle='#090909';ctx.fillRect(0,0,W,H);
+ let horizon=H*.49;
+ let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#08090a');grad.addColorStop(.48,'#171514');grad.addColorStop(.49,'#211c18');grad.addColorStop(1,'#050505');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ const cols=Math.ceil(W/2),zbuf=new Array(cols);
+ for(let i=0;i<cols;i++){
+  let a=angle+(i/cols-.5)*FOV,d=ray(a),correct=d*Math.cos(a-angle);zbuf[i]=correct;
+  let wallH=Math.min(H*2,H*.92/(correct+.08)),top=horizon-wallH/2;
+  let side=Math.abs(Math.sin(a*3.1))*.12,light=Math.max(.08,1-correct/10);
+  let flicker=1+Math.sin(performance.now()*.003+i*.09)*.025;
+  let r=Math.floor((31+side*35)*light*flicker),g=Math.floor((27+side*22)*light),b=Math.floor((24+side*15)*light);
+  ctx.fillStyle=`rgb(${r},${g},${b})`;ctx.fillRect(i*2,top,2,wallH);
+  ctx.fillStyle=`rgba(0,0,0,${Math.min(.8,correct/16)})`;ctx.fillRect(i*2,top,2,wallH);
+  if(correct<7){ctx.strokeStyle=`rgba(105,83,63,${.12*(1-correct/8)})`;ctx.beginPath();ctx.moveTo(i*2,top+wallH*.2);ctx.lineTo(i*2,top+wallH*.2+wallH*.015);ctx.stroke()}
+ }
+ // floor perspective texture
+ for(let y=Math.floor(horizon);y<H;y+=3){let p=(y-horizon)/(H-horizon),fog=Math.min(.8,p*.55);ctx.fillStyle=`rgba(91,70,51,${.018+fog*.025})`;ctx.fillRect(0,y,W,1)}
+ // sprite painter: far to near
+ let sprites=[];
+ lanterns.forEach(o=>sprites.push({...o,type:'lantern'}));
+ objects.forEach(o=>{if(!o.done)sprites.push({...o})});
+ if(ghostActive)sprites.push({x:ghostX,y:ghostY,type:'ghost'});
+ sprites.sort((a,b)=>Math.hypot(b.x-px,b.y-py)-Math.hypot(a.x-px,a.y-py));
+ sprites.forEach(o=>{
+  let dx=o.x-px,dy=o.y-py,dist=Math.hypot(dx,dy),a=Math.atan2(dy,dx)-angle;while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;
+  if(Math.abs(a)>FOV*.72||dist<.15)return;
+  let sx=(.5+a/FOV)*W,sy=horizon,scale=H/(dist*1.3),idx=Math.max(0,Math.min(cols-1,Math.floor(sx/2)));
+  if(dist>zbuf[idx]+.4)return;
+  if(o.type==='lantern'){
+   let s=Math.max(7,Math.min(54,scale*.23)),y=sy-scale*.5;
+   let glow=ctx.createRadialGradient(sx,y,s*.1,sx,y,s*2.8);glow.addColorStop(0,'rgba(255,65,35,.32)');glow.addColorStop(1,'rgba(150,15,20,0)');ctx.fillStyle=glow;ctx.fillRect(sx-s*3,y-s*3,s*6,s*6);
+   ctx.fillStyle='#5b1718';ctx.fillRect(sx-s*.42,y-s*.6,s*.84,s*1.2);ctx.fillStyle='#c43a2e';ctx.fillRect(sx-s*.33,y-s*.53,s*.66,s*1.02);ctx.fillStyle='rgba(255,174,94,.5)';ctx.fillRect(sx-s*.23,y-s*.4,s*.46,s*.8);ctx.strokeStyle='#7a552f';ctx.lineWidth=2;ctx.strokeRect(sx-s*.42,y-s*.6,s*.84,s*1.2);
+  }else if(o.type==='ghost'){
+   let s=Math.min(H*.72,scale*1.3),y=sy-s*.3;let alpha=Math.min(.9,ghostFade)*Math.max(.2,1-dist/12);
+   ctx.save();ctx.globalAlpha=alpha;
+   ctx.fillStyle='rgba(4,3,4,.92)';ctx.beginPath();ctx.ellipse(sx,y+s*.45,s*.19,s*.43,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#080607';ctx.beginPath();ctx.arc(sx,y+s*.08,s*.16,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='rgba(155,12,18,.8)';ctx.fillRect(sx-s*.09,y+s*.03,s*.035,s*.025);ctx.fillRect(sx+s*.055,y+s*.03,s*.035,s*.025);
+   ctx.fillStyle='rgba(30,10,12,.8)';ctx.beginPath();ctx.moveTo(sx-s*.2,y+s*.55);ctx.lineTo(sx-s*.35,y+s);ctx.lineTo(sx+s*.32,y+s);ctx.lineTo(sx+s*.18,y+s*.55);ctx.fill();ctx.restore();
+  }else{
+   let s=Math.max(10,Math.min(34,scale*.18)),y=sy-s*.45;ctx.fillStyle=o.type==='key'?'#b99a62':'#c6b28e';ctx.font=`${s}px serif`;ctx.textAlign='center';ctx.fillText(o.type==='key'?'✦':'▤',sx,y); 
+  }
+ });
+ // flashlight cone
+ if(flash){let cone=ctx.createRadialGradient(W/2,H*.54,10,W/2,H*.54,H*.65);cone.addColorStop(0,'rgba(230,215,185,.13)');cone.addColorStop(.55,'rgba(200,190,165,.045)');cone.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=cone;ctx.fillRect(0,0,W,H)}
+ // rain streaks
+ ctx.strokeStyle='rgba(160,170,170,.12)';ctx.lineWidth=1;
+ for(let i=0;i<65;i++){let x=(i*137+performance.now()*.045)%W,y=(i*83+performance.now()*.22)%H;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-4,y+12);ctx.stroke()}
+ // ghost appearance message atmosphere
+}
+function interact(){
+ if(showNote){closeNote();return}
+ if(near){
+  if(near.type==='note'){readNote=true;near.done=true;document.getElementById('notetitle').textContent='祖父留下的字條';document.getElementById('notetext').textContent='遠兒：\\n\\n如果你真的回到了槐安村，記住三件事。\\n\\n一、夜裡聽見敲門，不要應聲。\\n二、看見紅轎，不要靠近。\\n三、若有人喊你的名字，千萬不要回頭。\\n\\n祠堂的鑰匙還在老街盡頭。\\n別相信穿紅衣服的人。\\n\\n——祖父';document.getElementById('note').style.display='flex';showNote=true;sound(240,.4,'triangle')}
+  else if(near.type==='key'){gotKey=true;near.done=true;document.getElementById('objective').textContent='目標：前往村中祠堂';toast('取得祠堂鑰匙。遠處傳來一聲低笑。');sound(540,.25,'sine');ghostActive=true;ghostTimer=0}
+  else if(near.type==='gate'&&gotKey){ending=true;document.getElementById('ending').style.display='flex';sound(75,1,'saw',.07)}
+  else if(near.type==='gate'){toast('門被鎖住了。還需要找到鑰匙。');sound(90,.2,'square')}
+ }else toast('這裡沒有可以互動的東西。');
+}
+function closeNote(){showNote=false;document.getElementById('note').style.display='none';}
+document.getElementById('closeNote').onclick=closeNote;
+function update(dt){
+ if(!started||showNote||ending)return;
+ let speed=keys.Shift?2.65:1.65;if(keys.Shift&&stamina>0)stamina-=dt*24;else stamina=Math.min(100,stamina+dt*14);
+ let f=(keys.w||keys.ArrowUp?1:0)-(keys.s||keys.ArrowDown?1:0),side=(keys.d?1:0)-(keys.a?1:0);
+ let nx=px+(Math.cos(angle)*f-Math.sin(angle)*side)*speed*dt,ny=py+(Math.sin(angle)*f+Math.cos(angle)*side)*speed*dt;
+ if(!wall(nx+.18*Math.sign(nx-px),py)&&!wall(nx-.18*Math.sign(nx-px),py))px=nx;
+ if(!wall(px,ny+.18*Math.sign(ny-py))&&!wall(px,ny-.18*Math.sign(ny-py)))py=ny;
+ if(f||side)walk+=dt*9;
+ battery=Math.max(0,battery-(flash?dt*.42:0));if(battery===0)flash=false;
+ document.getElementById('batterytext').textContent=Math.ceil(battery)+'%';document.getElementById('batteryfill').style.width=battery+'%';
+ near=null;let best=1.25;
+ for(const o of objects){if(o.done)continue;let d=Math.hypot(o.x-px,o.y-py);if(d<best){best=d;near=o}}
+ const prompt=document.getElementById('prompt');prompt.style.opacity=near?1:0;prompt.textContent=near?`[ E ]　${near.label}`:'';
+ if(ghostActive){ghostTimer+=dt;ghostFade=Math.min(1,ghostFade+dt*.25);let d=Math.hypot(px-ghostX,py-ghostY);if(ghostTimer>8&&d>2.8){let a=Math.atan2(py-ghostY,px-ghostX);let gx=ghostX+Math.cos(a)*dt*.22,gy=ghostY+Math.sin(a)*dt*.22;if(!wall(gx,gy)){ghostX=gx;ghostY=gy}}
+  if(d<1.15){toast('「遠兒……」');sound(62,.8,'saw',.08);ghostX=8.5;ghostY=8.5;ghostFade=.1;ghostTimer=0}
+  if(ghostTimer>30&&d>7){ghostFade=Math.max(.15,ghostFade-dt*.12)}
+ }
+ if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)document.getElementById('toast').style.opacity=0}
+}
+function loop(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+function start(){started=true;document.getElementById('overlay').style.display='none';canvas.requestPointerLock?.();toast('雨聲很近。村子裡卻沒有一個人。');}
+document.getElementById('start').onclick=start;
+document.getElementById('how').onclick=()=>alert('WASD：移動\\n滑鼠：轉動視角\\nE：互動／閱讀\\nF：開關手電筒\\nShift：奔跑\\n\\n靠近物品後按 E。找到字條，再前往老街盡頭尋找鑰匙。');
+document.getElementById('restart').onclick=()=>location.reload();
+document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===canvas);
+document.addEventListener('mousemove',e=>{if(locked&&started&&!showNote)angle+=e.movementX*.0025});
+document.addEventListener('keydown',e=>{keys[e.key]=true;if(e.key.toLowerCase()==='e')interact();if(e.key.toLowerCase()==='f'){flash=!flash;if(flash&&battery<1)flash=false;sound(flash?350:180,.08)}});
+document.addEventListener('keyup',e=>keys[e.key]=false);
+canvas.addEventListener('click',()=>{if(started&&!locked&&!showNote)canvas.requestPointerLock?.()});
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+document.getElementById('touchInteract').onclick=interact;document.getElementById('touchLight').onclick=()=>flash=!flash;
+let touchX=null;canvas.addEventListener('touchstart',e=>{if(e.touches.length===1)touchX=e.touches[0].clientX},{passive:true});canvas.addEventListener('touchmove',e=>{if(touchX!==null&&e.touches.length===1){let x=e.touches[0].clientX;angle+=(x-touchX)*.009;touchX=x}},{passive:true});canvas.addEventListener('touchend',()=>touchX=null);
+})();
+</script>
+</body></html>
